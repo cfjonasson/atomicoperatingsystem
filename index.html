@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Strategic Launch</title>
+  <style>
+    :root {
+      --bg: #070b10;
+      --panel: #0d1620;
+      --panel-2: #111f2d;
+      --text: #d7edf6;
+      --muted: #7f98a7;
+      --alert: #ff5b4f;
+      --warn: #ffbf47;
+      --ok: #39d98a;
+      --line: rgba(215,237,246,.16);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top, rgba(255,91,79,.14), transparent 34%),
+        linear-gradient(135deg, #030507, var(--bg));
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      letter-spacing: .02em;
+    }
+
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px;
+    }
+
+    .simulation-banner {
+      border: 2px solid var(--warn);
+      background: rgba(255,191,71,.1);
+      color: var(--warn);
+      padding: 14px 18px;
+      text-align: center;
+      font-weight: 800;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+      border-radius: 14px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: stretch;
+      margin-bottom: 18px;
+    }
+
+    .brand, .clock {
+      background: rgba(13,22,32,.88);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0,0,0,.35);
+    }
+
+    .brand { flex: 1; }
+    .clock { min-width: 260px; text-align: right; }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(24px, 4vw, 42px);
+      color: #fff;
+    }
+
+    .subtitle, .small { color: var(--muted); }
+    .small { font-size: 12px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 18px;
+    }
+
+    .panel {
+      background: rgba(13,22,32,.9);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0,0,0,.28);
+    }
+
+    .panel h2 {
+      margin: 0 0 14px;
+      font-size: 16px;
+      text-transform: uppercase;
+      color: #fff;
+    }
+
+    .map {
+      height: 360px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background:
+        linear-gradient(rgba(57,217,138,.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(57,217,138,.06) 1px, transparent 1px),
+        radial-gradient(circle at 25% 45%, rgba(57,217,138,.20), transparent 6%),
+        radial-gradient(circle at 70% 38%, rgba(255,91,79,.22), transparent 7%),
+        radial-gradient(circle at 56% 70%, rgba(255,191,71,.18), transparent 5%),
+        #061018;
+      background-size: 26px 26px, 26px 26px, auto, auto, auto, auto;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .map::after {
+      content: "SIMULATED GLOBAL THEATER — NON-OPERATIONAL";
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      color: rgba(215,237,246,.55);
+      font-size: 12px;
+    }
+
+    .target {
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border: 2px solid var(--alert);
+      border-radius: 50%;
+      animation: pulse 1.8s infinite;
+    }
+
+    .target::before, .target::after {
+      content: "";
+      position: absolute;
+      background: var(--alert);
+    }
+
+    .target::before { width: 28px; height: 1px; top: 7px; left: -7px; }
+    .target::after { width: 1px; height: 28px; top: -7px; left: 7px; }
+
+    .t1 { top: 35%; left: 65%; }
+    .t2 { top: 58%; left: 38%; border-color: var(--warn); }
+    .t2::before, .t2::after { background: var(--warn); }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: .85; }
+      50% { transform: scale(1.35); opacity: .35; }
+    }
+
+    .status-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      border-radius: 12px;
+    }
+
+    .ok { color: var(--ok); }
+    .warn { color: var(--warn); }
+    .alert { color: var(--alert); }
+
+    .terminal {
+      height: 230px;
+      overflow: hidden;
+      background: #020405;
+      border: 1px solid rgba(57,217,138,.25);
+      border-radius: 14px;
+      padding: 14px;
+      color: #87ffbd;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    button {
+      border: 1px solid var(--line);
+      background: #172638;
+      color: var(--text);
+      padding: 14px 12px;
+      border-radius: 14px;
+      font: inherit;
+      cursor: pointer;
+      transition: transform .12s ease, border-color .12s ease;
+    }
+
+    button:hover { transform: translateY(-1px); border-color: rgba(215,237,246,.35); }
+
+    .danger {
+      background: linear-gradient(180deg, #5a1715, #2b0a09);
+      color: #fff;
+      border-color: rgba(255,91,79,.55);
+    }
+
+    .danger:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #071018;
+      color: var(--text);
+      font: inherit;
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    @media (max-width: 860px) {
+      header, .grid { grid-template-columns: 1fr; display: grid; }
+      .clock { text-align: left; }
+      .controls { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="simulation-banner"> Connected to real systems, kopplad till verkliga system</div>
+
+    <header>
+      <section class="brand">
+        <h1>STRATEGIC LAUNCH SIMULATOR</h1>
+        <div class="subtitle">Training interface · fictional command environment · non-operational</div>
+      </section>
+      <section class="clock">
+        <div class="small">UTC SIM TIME</div>
+        <div id="clock" style="font-size: 28px; color: #fff; margin-top: 6px;">00:00:00</div>
+        <div class="small">AUTH STATE: <span class="warn">DRILL MODE</span></div>
+      </section>
+    </header>
+
+    <section class="grid">
+      <div class="panel">
+        <h2>Theater overview</h2>
+        <div class="map">
+          <div class="target t1"></div>
+          <div class="target t2"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Readiness checks</h2>
+        <div class="status-list">
+          <div class="row"><span>Simulation core</span><strong class="ok">ONLINE</strong></div>
+          <div class="row"><span>Scenario package</span><strong class="ok">LOADED</strong></div>
+          <div class="row"><span>External network</span><strong class="alert">DISABLED</strong></div>
+          <div class="row"><span>Launch authority</span><strong class="warn">FICTIONAL</strong></div>
+          <div class="row"><span>Safety interlock</span><strong class="ok">LOCKED</strong></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Event log</h2>
+        <div class="terminal" id="terminal"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Control panel</h2>
+        <div class="keypad">
+          <input id="auth" placeholder="Enter drill code: SIM-0000" autocomplete="off" />
+          <button onclick="verifyCode()">Verify</button>
+        </div>
+        <div class="controls" style="margin-top: 12px;">
+          <button onclick="addLog('Scenario diagnostics completed.')">Diagnostics</button>
+          <button onclick="addLog('Targeting overlay refreshed with fictional coordinates.')">Refresh map</button>
+          <button class="danger" id="launch" disabled onclick="fakeLaunch()">Begin simulated launch</button>
+        </div>
+        <p class="small">Launch-knappen aktiverar endast en lokal loggrad.</p>
+      </div>
+    </section>
+
+    <div class="footer-note">All identifiers, locations, states and events are real.</div>
+  </main>
+
+  <script>
+    const terminal = document.getElementById('terminal');
+    const launchButton = document.getElementById('launch');
+
+    const bootLines = [
+      'BOOT: Strategic Launch Simulator v0.9-prop initialized.',
+      'NOTICE: Real-world connectivity disabled.',
+      'LOAD: fictional_scenario_package.alpha',
+      'CHECK: safety interlock locked.',
+      'MODE: DRILL / NON-OPERATIONAL.'
+    ];
+
+    function now() {
+      return new Date().toISOString().slice(11, 19);
+    }
+
+    function addLog(text) {
+      const line = document.createElement('div');
+      line.textContent = `[${now()}] ${text}`;
+      terminal.appendChild(line);
+      terminal.scrollTop = terminal.scrollHeight;
+    }
+
+    function verifyCode() {
+      const value = document.getElementById('auth').value.trim().toUpperCase();
+      if (value === 'SIM-0000') {
+        launchButton.disabled = false;
+        addLog('Drill code accepted. Simulated launch control unlocked.');
+      } else {
+        launchButton.disabled = true;
+        addLog('Invalid drill code. Control remains locked.');
+      }
+    }
+
+    function fakeLaunch() {
+      launchButton.disabled = true;
+      const sequence = [
+        'SIM ONLY: launch sequence requested.',
+        'SIM ONLY: command packet generated locally.',
+        'SIM ONLY: countdown animation started.',
+        'SIM ONLY: no external transmission performed.',
+        'SIM ONLY: exercise complete. System returned to safe state.'
+      ];
+      sequence.forEach((msg, index) => setTimeout(() => addLog(msg), index * 900));
+    }
+
+    function tickClock() {
+      document.getElementById('clock').textContent = now();
+    }
+
+    bootLines.forEach((line, index) => setTimeout(() => addLog(line), index * 350));
+    tickClock();
+    setInterval(tickClock, 1000);
+  </script>
+</body>
+</html>
