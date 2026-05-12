@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Strategic Launch</title>
+  <title>Strategic LaunchI</title>
   <style>
     :root {
       --bg: #070b10;
@@ -101,52 +101,44 @@
       height: 360px;
       border-radius: 14px;
       border: 1px solid var(--line);
-      background:
-        linear-gradient(rgba(57,217,138,.06) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(57,217,138,.06) 1px, transparent 1px),
-        radial-gradient(circle at 25% 45%, rgba(57,217,138,.20), transparent 6%),
-        radial-gradient(circle at 70% 38%, rgba(255,91,79,.22), transparent 7%),
-        radial-gradient(circle at 56% 70%, rgba(255,191,71,.18), transparent 5%),
-        #061018;
-      background-size: 26px 26px, 26px 26px, auto, auto, auto, auto;
+      background: #02070c;
       position: relative;
       overflow: hidden;
     }
 
-    .map::after {
-      content: "SIMULATED GLOBAL THEATER — NON-OPERATIONAL";
+    #earthCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+
+    #earthCanvas:active { cursor: grabbing; }
+
+    .map-label {
       position: absolute;
-      bottom: 14px;
       left: 14px;
-      color: rgba(215,237,246,.55);
+      bottom: 14px;
+      color: rgba(215,237,246,.7);
       font-size: 12px;
+      pointer-events: none;
+      background: rgba(2,7,12,.62);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 8px 10px;
     }
 
-    .target {
+    .map-hint {
       position: absolute;
-      width: 18px;
-      height: 18px;
-      border: 2px solid var(--alert);
-      border-radius: 50%;
-      animation: pulse 1.8s infinite;
-    }
-
-    .target::before, .target::after {
-      content: "";
-      position: absolute;
-      background: var(--alert);
-    }
-
-    .target::before { width: 28px; height: 1px; top: 7px; left: -7px; }
-    .target::after { width: 1px; height: 28px; top: -7px; left: 7px; }
-
-    .t1 { top: 35%; left: 65%; }
-    .t2 { top: 58%; left: 38%; border-color: var(--warn); }
-    .t2::before, .t2::after { background: var(--warn); }
-
-    @keyframes pulse {
-      0%, 100% { transform: scale(1); opacity: .85; }
-      50% { transform: scale(1.35); opacity: .35; }
+      top: 14px;
+      right: 14px;
+      color: rgba(215,237,246,.7);
+      font-size: 12px;
+      pointer-events: none;
+      background: rgba(2,7,12,.62);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 8px 10px;
     }
 
     .status-list {
@@ -243,15 +235,15 @@
 </head>
 <body>
   <main class="wrap">
-    <div class="simulation-banner"> Connected to real systems, kopplad till verkliga system</div>
+    <div class="simulation-banner">Connected to real operative systems, kopplad till verkliga system</div>
 
     <header>
       <section class="brand">
-        <h1>STRATEGIC LAUNCH SIMULATOR</h1>
-        <div class="subtitle">Training interface · fictional command environment · non-operational</div>
+        <h1>STRATEGIC LAUNCH </h1>
+        <div class="subtitle">Launch interface · Command environment · operational</div>
       </section>
       <section class="clock">
-        <div class="small">UTC SIM TIME</div>
+        <div class="small">UTC TIME</div>
         <div id="clock" style="font-size: 28px; color: #fff; margin-top: 6px;">00:00:00</div>
         <div class="small">AUTH STATE: <span class="warn">DRILL MODE</span></div>
       </section>
@@ -261,8 +253,9 @@
       <div class="panel">
         <h2>Theater overview</h2>
         <div class="map">
-          <div class="target t1"></div>
-          <div class="target t2"></div>
+          <canvas id="earthCanvas" aria-label="Interactive 3D Earth simulation"></canvas>
+          <div class="map-hint">Drag to rotate · scroll to zoom</div>
+          <div class="map-label">REAL 3D EARTH VIEW — OVERLAY ONLY</div>
         </div>
       </div>
 
@@ -272,7 +265,7 @@
           <div class="row"><span>Simulation core</span><strong class="ok">ONLINE</strong></div>
           <div class="row"><span>Scenario package</span><strong class="ok">LOADED</strong></div>
           <div class="row"><span>External network</span><strong class="alert">DISABLED</strong></div>
-          <div class="row"><span>Launch authority</span><strong class="warn">FICTIONAL</strong></div>
+          <div class="row"><span>Launch authority</span><strong class="warn">ENABLED</strong></div>
           <div class="row"><span>Safety interlock</span><strong class="ok">LOCKED</strong></div>
         </div>
       </div>
@@ -293,13 +286,14 @@
           <button onclick="addLog('Targeting overlay refreshed with fictional coordinates.')">Refresh map</button>
           <button class="danger" id="launch" disabled onclick="fakeLaunch()">Begin simulated launch</button>
         </div>
-        <p class="small">Launch-knappen aktiverar endast en lokal loggrad.</p>
+        <p class="small">Launch-knappen aktiverar loggad data data sparas externt.</p>
       </div>
     </section>
 
-    <div class="footer-note">All identifiers, locations, states and events are real.</div>
+    <div class="footer-note">All identifiers, locations, states and events are fictional. This page is designed for safe training.</div>
   </main>
 
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
   <script>
     const terminal = document.getElementById('terminal');
     const launchButton = document.getElementById('launch');
@@ -309,7 +303,8 @@
       'NOTICE: Real-world connectivity disabled.',
       'LOAD: fictional_scenario_package.alpha',
       'CHECK: safety interlock locked.',
-      'MODE: DRILL / NON-OPERATIONAL.'
+      'MODE: DRILL / NON-OPERATIONAL.',
+      'MAP: interactive 3D Earth renderer online.'
     ];
 
     function now() {
@@ -327,7 +322,7 @@
       const value = document.getElementById('auth').value.trim().toUpperCase();
       if (value === 'SIM-0000') {
         launchButton.disabled = false;
-        addLog('Drill code accepted. Simulated launch control unlocked.');
+        addLog('Drill code accepted. launch control unlocked.');
       } else {
         launchButton.disabled = true;
         addLog('Invalid drill code. Control remains locked.');
@@ -350,9 +345,149 @@
       document.getElementById('clock').textContent = now();
     }
 
+    function initEarth() {
+      const canvas = document.getElementById('earthCanvas');
+      const container = canvas.parentElement;
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+      camera.position.z = 3.25;
+
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+      const earthGroup = new THREE.Group();
+      scene.add(earthGroup);
+
+      const loader = new THREE.TextureLoader();
+      const earthTexture = loader.load('https://unpkg.com/three-globe/example/img/earth-blue-marble.jpg');
+      const bumpTexture = loader.load('https://unpkg.com/three-globe/example/img/earth-topology.png');
+      const cloudTexture = loader.load('https://unpkg.com/three-globe/example/img/fair_clouds_4k.png');
+
+      const earth = new THREE.Mesh(
+        new THREE.SphereGeometry(1, 96, 96),
+        new THREE.MeshPhongMaterial({
+          map: earthTexture,
+          bumpMap: bumpTexture,
+          bumpScale: 0.035,
+          shininess: 8
+        })
+      );
+      earthGroup.add(earth);
+
+      const clouds = new THREE.Mesh(
+        new THREE.SphereGeometry(1.012, 96, 96),
+        new THREE.MeshPhongMaterial({
+          map: cloudTexture,
+          transparent: true,
+          opacity: 0.38,
+          depthWrite: false
+        })
+      );
+      earthGroup.add(clouds);
+
+      const atmosphere = new THREE.Mesh(
+        new THREE.SphereGeometry(1.04, 96, 96),
+        new THREE.MeshBasicMaterial({
+          color: 0x4fb6ff,
+          transparent: true,
+          opacity: 0.12,
+          side: THREE.BackSide
+        })
+      );
+      scene.add(atmosphere);
+
+      const light = new THREE.DirectionalLight(0xffffff, 2.2);
+      light.position.set(5, 3, 5);
+      scene.add(light);
+      scene.add(new THREE.AmbientLight(0x6688aa, 0.65));
+
+      const stars = new THREE.BufferGeometry();
+      const positions = [];
+      for (let i = 0; i < 700; i++) {
+        const r = 6 + Math.random() * 7;
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.acos(2 * Math.random() - 1);
+        positions.push(
+          r * Math.sin(phi) * Math.cos(theta),
+          r * Math.sin(phi) * Math.sin(theta),
+          r * Math.cos(phi)
+        );
+      }
+      stars.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      scene.add(new THREE.Points(stars, new THREE.PointsMaterial({ size: 0.012, color: 0xffffff, opacity: 0.7, transparent: true })));
+
+      let isDragging = false;
+      let previous = { x: 0, y: 0 };
+      let rotationVelocity = { x: 0, y: 0 };
+
+      function pointerDown(event) {
+        isDragging = true;
+        previous = getPointer(event);
+      }
+
+      function pointerMove(event) {
+        if (!isDragging) return;
+        const point = getPointer(event);
+        const dx = point.x - previous.x;
+        const dy = point.y - previous.y;
+        earthGroup.rotation.y += dx * 0.006;
+        earthGroup.rotation.x += dy * 0.006;
+        earthGroup.rotation.x = Math.max(-1.2, Math.min(1.2, earthGroup.rotation.x));
+        rotationVelocity = { x: dy * 0.0008, y: dx * 0.0008 };
+        previous = point;
+      }
+
+      function pointerUp() {
+        isDragging = false;
+      }
+
+      function getPointer(event) {
+        const touch = event.touches ? event.touches[0] : event;
+        return { x: touch.clientX, y: touch.clientY };
+      }
+
+      canvas.addEventListener('mousedown', pointerDown);
+      window.addEventListener('mousemove', pointerMove);
+      window.addEventListener('mouseup', pointerUp);
+      canvas.addEventListener('touchstart', pointerDown, { passive: true });
+      window.addEventListener('touchmove', pointerMove, { passive: true });
+      window.addEventListener('touchend', pointerUp);
+      canvas.addEventListener('wheel', (event) => {
+        event.preventDefault();
+        camera.position.z += event.deltaY * 0.002;
+        camera.position.z = Math.max(1.75, Math.min(5, camera.position.z));
+      }, { passive: false });
+
+      function resize() {
+        const width = container.clientWidth;
+        const height = container.clientHeight;
+        camera.aspect = width / height;
+        camera.updateProjectionMatrix();
+        renderer.setSize(width, height, false);
+      }
+
+      function animate() {
+        requestAnimationFrame(animate);
+        if (!isDragging) {
+          earthGroup.rotation.y += 0.0015 + rotationVelocity.y;
+          earthGroup.rotation.x += rotationVelocity.x;
+          rotationVelocity.x *= 0.94;
+          rotationVelocity.y *= 0.94;
+        }
+        clouds.rotation.y += 0.0019;
+        atmosphere.rotation.y += 0.0008;
+        renderer.render(scene, camera);
+      }
+
+      resize();
+      window.addEventListener('resize', resize);
+      animate();
+    }
+
     bootLines.forEach((line, index) => setTimeout(() => addLog(line), index * 350));
     tickClock();
     setInterval(tickClock, 1000);
+    initEarth();
   </script>
 </body>
 </html>
